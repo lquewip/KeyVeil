@@ -10,10 +10,16 @@ A microphone can pick up more than your voice. KeyVeil listens for a key's impac
 
 https://github.com/user-attachments/assets/a63cd26f-3966-420f-a707-2422abcaf321
 
-**0:00** Real Cherry MX Brown typing · **0:03** The same recording with KeyVeil's default settings. Listen for the extra taps before the pause. The video adds 3 dB to both halves. [Download the lossless comparison WAV](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav) · [Recordings and credits](docs/sounds.md)
+**0:00** Mechanical keyboard · **0:03** The same recording with the default filter. Both halves have the same 3 dB boost. [Download the lossless comparison WAV](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav)
+
+![With the default OBS filter, single-key accuracy fell by 16–44 percentage points for an AI model trained on unfiltered audio. Mechanical keyboard recorded by phone, 97.0% to 65.6%. Laptop recorded by phone, 85.2% to 69.2%. Laptop in a recorded video call, 79.6% to 35.5%.](assets/keyveil-obs-results-en.png)
+
+Results vary with the recording setup and the audio used to train the AI. Other recorders and unfiltered tracks still capture the original sound.
 
 > [!IMPORTANT]
-> This is a privacy experiment. We have measured audio timing and detector behavior. We have **not** shown that the filter prevents a model from recovering text. Other microphones and unfiltered tracks remain exposed. Mute before entering sensitive information.
+> **Mute your microphone before entering sensitive information.**
+>
+> Think of KeyVeil as an airbag. An airbag can reduce injuries in a crash, but it can’t prevent the crash. Even with KeyVeil on, someone may still be able to tell which keys you pressed.
 
 ## Download and open KeyVeil
 
@@ -90,7 +96,7 @@ Speech triggering the filter? Lower **Sensitivity**. Decoys too prominent? Lower
 
 The idea is motivated by [research on acoustic keystroke classification](https://arxiv.org/abs/2308.01074) and [context-based correction of noisy predictions](https://www.usenix.org/conference/woot25/presentation/ayati). Whether extra rhythms help against those methods is an open question.
 
-## What we've measured
+## Sound detection and filter delay
 
 | Offline test | Result |
 | --- | --- |
@@ -99,7 +105,7 @@ The idea is motivated by [research on acoustic keystroke classification](https:/
 | Speech alone, same recordings | 0.73 and 0.92 unintended triggers per second. |
 | [Six-track recordings in OBS Studio 30.2.3 and 33.0.3](docs/measurements.md#obs-studio-recordings) | The filter added 288 samples (6 ms) at 48 kHz and 265 samples at 44.1 kHz. |
 
-These clips also informed tuning. Counts measure audio events, not typed characters or security effectiveness. Physical microphones and end-to-end call routing still need field tests. [Method, sources and limits](docs/measurements.md).
+We also used these recordings to tune the filter. Physical microphones and end-to-end call routing still need field tests. [Method, sources and limits](docs/measurements.md).
 
 ## Help test it or build on it
 
