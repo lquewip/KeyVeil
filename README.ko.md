@@ -6,16 +6,18 @@
 
 통화 중 마이크에 들어간 타건음만으로 누른 키를 추정할 수 있다면, **같은 순간에 다른 타건음을 섞으면 어떨까요?** KeyVeil은 짧은 타격음을 감지해 원음을 잠깐 줄이고, 높낮이와 박자가 다른 합성 타건음을 겹칩니다. 어떤 키를 눌렀는지 읽지 않습니다.
 
-[![6초 비교음 듣기. 왼쪽은 합성 타건음 원본이고 오른쪽은 위장음이 섞인 파형입니다.](assets/waveform.svg)](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav)
+**설치 없이 6초만 들어 보세요.** 아래 영상의 **▶ 재생**을 누르고 **스피커 아이콘**으로 음소거를 풀어 주세요. GitHub에서는 처음에 소리가 꺼져 있을 수 있습니다.
 
-[6초 비교음 듣기 · WAV](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav)　**0:00** 합성 타건음 원본　**0:03** 같은 소리에 기본 설정 적용. 키를 누르는 사이에 어떤 소리가 더 생기는지 들어 보세요. 사용자 녹음은 포함하지 않았습니다.
+https://github.com/user-attachments/assets/27c49881-955c-4260-8f28-f997d566c600
+
+**0:00** 합성 타건음 원본 · **0:03** 같은 소리에 기본 설정 적용. 타건 사이에 새로 섞인 소리를 들어 보세요. 영상에서는 두 구간의 볼륨을 똑같이 7dB 높였습니다. [무손실 비교음 WAV 받기](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav)
 
 > [!IMPORTANT]
 > 보안을 위한 실험 프로젝트입니다. 감지 시점과 소리의 변화를 확인했지만 **AI의 입력 추론을 얼마나 막는지는 검증하지 않았습니다.** 다른 녹음기나 원본 마이크 트랙에는 효과가 없습니다. 민감한 정보를 입력할 때는 마이크를 음소거하세요.
 
 ## 다운로드부터 첫 실행까지
 
-**64비트 Windows PC에서 아래 두 링크 중 하나만 누르세요.** GitHub 가입이나 개발 도구 설치 없이 받을 수 있습니다. 소리만 먼저 들어 보려면 [6초 비교음](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav)을 누르세요.
+**64비트 Windows PC에서 아래 두 링크 중 하나만 누르세요.** GitHub 가입이나 개발 도구 설치 없이 받을 수 있습니다.
 
 | 어디에서 쓰시나요? | 여기를 눌러 ZIP 받기 | 압축을 풀고 실행할 파일 |
 | --- | --- | --- |

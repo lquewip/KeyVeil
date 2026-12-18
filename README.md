@@ -6,16 +6,18 @@
 
 A microphone can pick up more than your voice. KeyVeil listens for the short impact of a key, softens it, and mixes in synthetic taps with different timings and tones. **It works on audio alone.** It never reads which keys you press.
 
-[![Listen to three seconds of synthetic typing followed by the same three seconds with KeyVeil. The extra taps are visible in green.](assets/waveform.svg)](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav)
+**Hear the difference in 6 seconds.** Press ▶ and click the speaker icon to turn on sound. GitHub may start the video muted.
 
-[Listen to the 6-second WAV](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav) · **0:00** original synthetic typing · **0:03** same phrase through the default filter. Listen for the extra taps in the pauses. No user recording is included.
+https://github.com/user-attachments/assets/27c49881-955c-4260-8f28-f997d566c600
+
+**0:00** Original synthetic typing · **0:03** The same taps through the default filter. Listen for the extra taps in the pauses. Both halves of the video have the same 7 dB gain. [Download the original comparison WAV](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav) for lossless playback.
 
 > [!IMPORTANT]
 > This is a privacy experiment. We have measured audio timing and detector behavior. We have **not** shown that the filter prevents a model from recovering text. Other microphones and unfiltered tracks remain exposed. Mute before entering sensitive information.
 
 ## Download and open KeyVeil
 
-**Click one ZIP below on a 64-bit Windows PC.** No GitHub account or developer tools are needed. To hear the effect without setting anything up, try the [six-second audio example](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav).
+**Click one ZIP below on a 64-bit Windows PC.** No GitHub account or developer tools are needed.
 
 | I want to… | Download one ZIP | Open after extracting |
 | --- | --- | --- |
