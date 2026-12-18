@@ -1,0 +1,85 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="KeyVeil" Width="492" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" WindowStyle="None" ShowInTaskbar="False"
+        FontFamily="Segoe UI, Malgun Gothic" FontSize="13" Background="{StaticResource Panel}"
+        Foreground="{StaticResource Text}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="60" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </shell:WindowChrome.WindowChrome>
+  <Border BorderThickness="1" BorderBrush="#384251" Padding="24,18,24,22">
+    <StackPanel>
+      <Grid Height="34" Margin="0,0,0,14">
+        <TextBlock x:Name="TitleLabel" FontSize="19" FontWeight="SemiBold"/>
+        <Button x:Name="Dismiss" shell:WindowChrome.IsHitTestVisibleInChrome="True" Style="{StaticResource Flat}" Width="34" HorizontalAlignment="Right" Margin="0,0,-7,0" AutomationProperties.Name="«닫기|Close»">
+          <Path Stroke="#C3CCDA" StrokeThickness="1.2" Data="M0 0 L11 11 M0 11 L11 0"/>
+        </Button>
+      </Grid>
+      <ScrollViewer x:Name="Details" MaxHeight="480" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel>
+          <StackPanel x:Name="NoticePanel" Visibility="Collapsed">
+            <TextBlock x:Name="Notice" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,5"/>
+          </StackPanel>
+          <StackPanel x:Name="GuidePanel" Visibility="Collapsed">
+            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Text="«통화 앱에 연결|Use with a call app»"/>
+            <TextBlock TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0" Text="«1. 별도 가상 오디오 케이블을 설치합니다.&#x0a;2. 마이크 입력에서 실제 마이크를 선택합니다.&#x0a;3. 처리음 출력을 CABLE Input으로 지정하고 시작합니다.&#x0a;4. 통화 앱에서는 마이크를 CABLE Output으로 바꿉니다.|1. Install a separate virtual audio cable.&#x0a;2. Choose your physical microphone in KeyVeil.&#x0a;3. Choose CABLE Input for processed output and start masking.&#x0a;4. Choose CABLE Output as the microphone in your call app.»"/>
+            <Button x:Name="CableLink" Content="«VB-CABLE 공식 사이트 열기  ↗|Open the VB-CABLE website  ↗»" HorizontalAlignment="Left" FontSize="12" Margin="0,12,0,0"/>
+            <Border Background="{StaticResource Edge}" Height="1" Margin="0,20"/>
+            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Text="«OBS 필터로 사용|Use the OBS filter»"/>
+            <TextBlock TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0" Text="«별도 OBS 필터를 설치한 뒤 마이크 소스의 필터에서 KeyVeil을 추가합니다. 이 앱이나 가상 케이블 없이 작동합니다. 같은 마이크를 이중으로 보내지 마세요.|Install the separate OBS plugin, then add KeyVeil to the microphone source’s audio filters. It works without the desktop app or a virtual cable. Avoid routing the same microphone twice.»"/>
+            <Border Background="{StaticResource Edge}" Height="1" Margin="0,20"/>
+            <TextBlock TextWrapping="Wrap" LineHeight="21" Foreground="{StaticResource Dim}" Text="«처리된 경로에만 적용됩니다. 다른 녹음기와 원본 마이크에는 효과가 없습니다. 감지 오류가 생길 수 있으며 키 입력 추론을 완전히 막을 수 없습니다. 민감한 입력 중에는 마이크를 음소거하세요.|Only the processed path is affected. Other recorders and the original microphone remain unchanged. Detection errors are possible and typed content may still be inferred. Mute the mic during sensitive entry.»"/>
+          </StackPanel>
+          <StackPanel x:Name="PreferencesPanel" Visibility="Collapsed">
+            <CheckBox x:Name="Quiet" Content="«감쇠 전용 (게임 모드)|Attenuation only (game mode)»"/>
+            <TextBlock Style="{StaticResource Caption}" LineHeight="19" Margin="0,7,0,15" Text="«위장음 없이 타건음만 줄입니다. 소리를 숨기는 효과는 약해집니다.|Reduce taps without adding decoys. Masking is weaker.»"/>
+            <CheckBox x:Name="Guard" Content="«조용할 때도 불규칙 위장음 추가|Add occasional decoys even in quiet gaps»"/>
+            <Border Background="{StaticResource Edge}" Height="1" Margin="0,18"/>
+            <CheckBox x:Name="AutoStart" Content="«Windows 로그인 시 이 경로로 마스킹 시작|Start masking on this route at Windows sign-in»"/>
+            <TextBlock Style="{StaticResource Caption}" LineHeight="19" Margin="0,7,0,19" Text="«먼저 원하는 경로로 마스킹을 시작하세요. 설정하면 로그인 시 마이크가 켜집니다. 경로가 바뀌면 자동 시작이 해제됩니다.|Start masking on your chosen route first. Enabling this opens the mic at sign-in. A route change disables automatic start.»"/>
+            <CheckBox x:Name="TrayOnClose" Content="«닫기 버튼을 누르면 트레이로 숨기기|Hide to tray when the window closes»"/>
+            <TextBlock Style="{StaticResource Caption}" LineHeight="19" Margin="0,7,0,19" Text="«트레이에 있는 동안에도 실행 중인 처리는 계속됩니다.|Processing continues while hidden in the tray.»"/>
+            <CheckBox x:Name="Korean" Content="«한국어로 표시  ·  다음 실행부터 적용|Use Korean  ·  on next launch»"/>
+            <Border Background="{StaticResource Edge}" Height="1" Margin="0,20"/>
+            <TextBlock Text="KeyVeil  0.1.0-beta.1" FontWeight="SemiBold"/>
+            <TextBlock x:Name="Diagnostics" LineHeight="19" Margin="0,7,0,0" Style="{StaticResource Caption}"/>
+          </StackPanel>
+          <StackPanel x:Name="PreviewPanel" Visibility="Collapsed">
+            <TextBlock TextWrapping="Wrap" LineHeight="21" Text="«합성 타건음 원본 3초와 현재 설정을 적용한 소리 3초를 차례로 재생합니다. 마이크는 켜지지 않습니다.|Hear three seconds of synthetic typing, then three seconds with your settings. The microphone stays off.»"/>
+            <TextBlock Margin="0,20,0,8" Text="«미리듣기 장치|Playback device»"/>
+            <ComboBox x:Name="PreviewOutput" Tag="«헤드폰 또는 스피커 선택|Choose headphones or speakers»" AutomationProperties.Name="«미리듣기 장치|Playback device»"/>
+            <Grid Margin="0,16,0,4">
+              <TextBlock Text="«미리듣기 볼륨|Preview volume»"/>
+              <TextBlock Style="{StaticResource Figure}" x:Name="PreviewLevel" HorizontalAlignment="Right"/>
+            </Grid>
+            <Slider x:Name="PreviewVolume" Value="20" Minimum="0" Maximum="100" AutomationProperties.Name="«미리듣기 볼륨|Preview volume»"/>
+          </StackPanel>
+          <StackPanel x:Name="CalibratePanel" Visibility="Collapsed">
+            <TextBlock TextWrapping="Wrap" LineHeight="21" Text="«조용한 곳에서 8초 동안 평소처럼 여러 키를 15~25번 두드리세요. 말하지 말고 비밀번호는 입력하지 마세요.|In a quiet room, tap several keys naturally 15–25 times over eight seconds. Do not speak or type a password.»"/>
+            <Border Margin="0,15,0,0" Background="{StaticResource Field}" Padding="13" CornerRadius="8">
+              <StackPanel>
+                <TextBlock x:Name="CalibrationMic" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock x:Name="ToneLabel" Foreground="{StaticResource Accent}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Style="{StaticResource Caption}" LineHeight="19" Margin="0,12,0,0" Text="«시작하면 선택한 마이크만 열립니다. 키 값과 녹음은 저장하지 않습니다. 적용하면 평균 음높이·밝기·울림을 6자리 코드로 저장합니다. OBS 필터에도 이 코드를 입력할 수 있습니다.|Starting opens only the selected mic. No key values or recordings are saved. Apply to store a six-digit code for average pitch, brightness and decay. Enter the same code in the OBS filter.»"/>
+            <Button x:Name="Forget" Style="{StaticResource Flat}" Margin="-9,6,0,0" Foreground="{StaticResource Bad}" HorizontalAlignment="Left" Content="«맞춤 음색 삭제|Forget custom sound»"/>
+          </StackPanel>
+          <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,18,0,0">
+            <Border Background="#343E4F" Height="5" CornerRadius="2">
+              <Border x:Name="Bar" Background="{StaticResource Accent}" CornerRadius="2" RenderTransformOrigin="0,0.5">
+                <Border.RenderTransform><ScaleTransform ScaleX="0"/></Border.RenderTransform>
+              </Border>
+            </Border>
+            <TextBlock x:Name="ProgressLabel" Margin="0,9,0,0" Foreground="{StaticResource Accent}" TextWrapping="Wrap" LineHeight="20"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+        <Button x:Name="CancelAction" MinWidth="75" Height="38" Content="«취소|Cancel»" Margin="0,0,9,0"/>
+        <Button x:Name="Action" Style="{StaticResource Strong}" MinWidth="96" Height="38" Content="«확인|OK»"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

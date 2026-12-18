@@ -1,0 +1,34 @@
+name: Field test / 사용 후기
+description: Tell us what you heard in OBS or a call. 녹음 없이 짧게 남겨 주세요.
+title: "[Field test] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please leave out recordings, typed text, device IDs and personal details.
+        이 글은 공개됩니다. 녹음 파일, 입력한 내용, 장치 ID, 개인 정보는 올리지 마세요.
+  - type: dropdown
+    id: route
+    attributes:
+      label: What did you try? / 어디서 써 보셨나요?
+      options:
+        - OBS Studio
+        - Windows tray app / 트레이 앱
+        - Audio demo / 6초 비교음
+        - Engine or other host / 엔진 또는 다른 앱
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What stood out? / 무엇이 가장 눈에 띄었나요?
+      description: Speech, missed taps, realism, setup, delay or a detail that worked well. 한두 문장도 좋습니다.
+      placeholder: "The clicks sounded convincing, but I heard extra taps whenever I said an S sound."
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Optional setup / 사용 환경 (선택)
+      description: Keyboard type, microphone distance, settings and software versions are helpful.
+      placeholder: "Laptop keyboard, headset mic about 40 cm away, 58% sensitivity, OBS 33"
