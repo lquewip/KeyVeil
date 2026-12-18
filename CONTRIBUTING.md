@@ -14,7 +14,7 @@ A useful issue can be three sentences. Tell us what you tried, what you expected
 
 ## Start with the engine
 
-The two files in `engine/` need only the C++17 standard library. In a fork or local clone, use a C++17 compiler.
+The `engine/` directory needs only the C++17 standard library. Keep `Mechanical.inc` alongside the two C++ files. It contains a small precomputed bank of [CC0 switch sounds](docs/sounds.md). No media downloads are needed to build the engine.
 
 ```sh
 c++ -std=c++17 -O2 -Iengine engine/KeyVeil.cpp tests/engine_tests.cpp -o keyveil-test
@@ -76,4 +76,4 @@ Keep changes focused. Explain the user-visible difference, list the checks you r
 
 코드가 없어도 좋습니다. [사용 후기](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml)에 마이크와 키보드의 종류, 대략적인 거리, 감도, 불편했던 상황을 적어 주세요. 입력한 내용이나 사적인 녹음은 올리지 마세요.
 
-엔진만 실험하려면 `engine/`의 두 파일과 `tests/engine_tests.cpp`부터 보세요. 위의 C++17 명령으로 시작할 수 있습니다. Windows 전체 빌드는 저장소 루트에서 `.\build.ps1 -Test`로 확인합니다. [공개 녹음 시험](docs/recordings.md)은 선택 사항입니다. 변경 전후 결과와 시험하지 못한 조건을 함께 적어 주시면 리뷰에 도움이 됩니다.
+엔진만 실험하려면 `engine/` 폴더 전체와 `tests/engine_tests.cpp`부터 보세요. 위의 C++17 명령으로 시작할 수 있습니다. Windows 전체 빌드는 저장소 루트에서 `.\build.ps1 -Test`로 확인합니다. [공개 녹음 시험](docs/recordings.md)은 선택 사항입니다. 변경 전후 결과와 시험하지 못한 조건을 함께 적어 주시면 리뷰에 도움이 됩니다.

@@ -42,11 +42,11 @@
             <TextBlock Style="{StaticResource Caption}" LineHeight="19" Margin="0,7,0,19" Text="«트레이에 있는 동안에도 실행 중인 처리는 계속됩니다.|Processing continues while hidden in the tray.»"/>
             <CheckBox x:Name="Korean" Content="«한국어로 표시  ·  다음 실행부터 적용|Use Korean  ·  on next launch»"/>
             <Border Background="{StaticResource Edge}" Height="1" Margin="0,20"/>
-            <TextBlock Text="KeyVeil  0.1.0-beta.1" FontWeight="SemiBold"/>
+            <TextBlock Text="KeyVeil  0.1.0-beta.2" FontWeight="SemiBold"/>
             <TextBlock x:Name="Diagnostics" LineHeight="19" Margin="0,7,0,0" Style="{StaticResource Caption}"/>
           </StackPanel>
           <StackPanel x:Name="PreviewPanel" Visibility="Collapsed">
-            <TextBlock TextWrapping="Wrap" LineHeight="21" Text="«합성 타건음 원본 3초와 현재 설정을 적용한 소리 3초를 차례로 재생합니다. 마이크는 켜지지 않습니다.|Hear three seconds of synthetic typing, then three seconds with your settings. The microphone stays off.»"/>
+            <TextBlock TextWrapping="Wrap" LineHeight="21" Text="«Cherry MX 갈축 타건 녹음을 원본 3초, 현재 설정 적용 후 3초 순으로 재생합니다. 마이크는 켜지지 않습니다.|Hear a 3-second Cherry MX Brown recording, then the same 3 seconds with your settings. The microphone stays off.»"/>
             <TextBlock Margin="0,20,0,8" Text="«미리듣기 장치|Playback device»"/>
             <ComboBox x:Name="PreviewOutput" Tag="«헤드폰 또는 스피커 선택|Choose headphones or speakers»" AutomationProperties.Name="«미리듣기 장치|Playback device»"/>
             <Grid Margin="0,16,0,4">

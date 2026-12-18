@@ -421,6 +421,41 @@ void transitions() {
     require(energy(a[0]) < energy(b[0]), "new strength takes effect");
 }
 
+void mechanicalContacts() {
+    // Exercise low-rate decimation, high-rate interpolation and short/long
+    // timbres at both boundaries of the user code. No input audio is present.
+    for (unsigned rate : {16000u, 22050u, 24000u, 32000u, 48000u, 192000u}) {
+        for (unsigned code : {101010u, 999999u}) {
+            Processor p(rate, 8195);
+            Settings s{.58f, 1.f, 0, true, code};
+            Audio first(1, Samples(2 * rate)), second = first;
+            run(p, first, s, 43);
+            bounded(first);
+            require(energy(first.front()) > 0 && p.metrics().decoys > 1, "active mechanical bank");
+            p.reset();
+            run(p, second, s, 1024);
+            require(first == second, "pitch and interpolation independent of host blocks");
+        }
+    }
+
+    // Every hit is closer than the earliest optional gap tap. No delayed
+    // sequence of filler taps should build up behind a dense run.
+    constexpr unsigned rate = 48000, gap = rate / 25;
+    const auto tap = material(rate, true);
+    Audio fast(1, Samples(32 * gap));
+    for (unsigned i = 0; i < 32; ++i)
+        std::copy_n(tap.begin() + onset(rate, 0), rate / 100, fast[0].begin() + i * gap + 500);
+    Processor p(rate, 556);
+    run(p, fast, Settings{}, 79);
+    const auto m = p.metrics();
+    require(m.detections == 32 && m.decoys >= 32 && m.decoys <= 96, "dense typing cadence");
+    Audio silence(1, Samples(rate));
+    run(p, silence, Settings{}, 101);
+    require(p.metrics().decoys - m.decoys <= 6, "bounded key returns and final gap tap");
+    require(std::all_of(silence[0].begin() + rate / 2, silence[0].end(),
+        [](float x) { return x == 0; }), "mechanical contacts finish cleanly");
+}
+
 void benchmark(unsigned rate, unsigned channels) {
     auto signal = ambient(rate, .002f, true);
     taps(signal, rate, .050);
@@ -446,6 +481,7 @@ int main() {
         require(!keyveil::validTone(invalid), "reject invalid tone");
     periodicRegression();
     guardRegression();
+    mechanicalContacts();
     paddedChannels();
     transitions();
     for (unsigned rate : {16000u, 22050u, 44100u, 48000u, 96000u, 192000u}) {

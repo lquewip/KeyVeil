@@ -17,7 +17,7 @@ try {
     [void]$svg.AppendLine(@'
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="134" viewBox="0 0 900 134">
   <title>KeyVeil audio comparison, six seconds</title>
-  <desc>Peaks from the same synthetic typing phrase before and after the filter, on a common square-root scale.</desc>
+  <desc>Peaks from the same recorded Cherry MX Brown typing before and after the filter, on a common square-root scale.</desc>
   <rect width="900" height="134" rx="16" fill="#151a22"/>
   <circle cx="52" cy="55" r="24" fill="#5ae6c0"/>
   <path d="M47 45L62 55L47 65Z" fill="#102522"/>
@@ -45,11 +45,11 @@ try {
             }
             if ($peak -lt 3) { continue }
             $x = 113 + 404 * $part + 2 * $bin
-            $height = [int][Math]::Round(31 * [Math]::Sqrt($peak / 10500.0))
+            $height = [int][Math]::Round(31 * [Math]::Sqrt($peak / 16384.0))
             [void]$path.Append("M$x $($height+82)V$(82-$height)")
         }
         [void]$svg.AppendLine("  <path stroke='$color' stroke-width='1.5' stroke-linecap='round' d='$path'/>")
     }
     [void]$svg.AppendLine('</svg>')
-    [IO.File]::WriteAllText((Join-Path (Get-Location) 'assets\waveform.svg'), $svg.ToString(), [Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText((Join-Path (Get-Location) 'assets\waveform.svg'), $svg.ToString().Replace("`r`n", "`n"), [Text.UTF8Encoding]::new($false))
 } finally { Pop-Location }

@@ -2,15 +2,15 @@
 
 **Real-time keystroke sound masking for OBS Studio and Windows.**
 
-[한국어 설치 안내](README.ko.md) · [Download for OBS](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-OBS-0.1.0-beta.1-win-x64.zip) · [Download for Windows calls](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-Desktop-0.1.0-beta.1-win-x64.zip) · [Give feedback](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) · [Fork](https://github.com/lquewip/KeyVeil/fork)
+[한국어 설치 안내](README.ko.md) · [Download for OBS](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/KeyVeil-OBS-0.1.0-beta.2-win-x64.zip) · [Download for Windows calls](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/KeyVeil-Desktop-0.1.0-beta.2-win-x64.zip) · [Give feedback](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) · [Fork](https://github.com/lquewip/KeyVeil/fork)
 
-A microphone can pick up more than your voice. KeyVeil listens for the short impact of a key, softens it, and mixes in synthetic taps with different timings and tones. **It works on audio alone.** It never reads which keys you press.
+A microphone can pick up more than your voice. KeyVeil listens for a key's impact, softens it and mixes in decoys made from real mechanical switch recordings. **It works on audio alone.** It never reads which keys you press.
 
 **Hear the difference in 6 seconds.** Press ▶ and click the speaker icon to turn on sound. GitHub may start the video muted.
 
-https://github.com/user-attachments/assets/27c49881-955c-4260-8f28-f997d566c600
+https://github.com/user-attachments/assets/a63cd26f-3966-420f-a707-2422abcaf321
 
-**0:00** Original synthetic typing · **0:03** The same taps through the default filter. Listen for the extra taps in the pauses. Both halves of the video have the same 7 dB gain. [Download the original comparison WAV](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav) for lossless playback.
+**0:00** Real Cherry MX Brown typing · **0:03** The same recording with KeyVeil's default settings. Listen for the extra taps before the pause. The video adds 3 dB to both halves. [Download the lossless comparison WAV](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav) · [Recordings and credits](docs/sounds.md)
 
 > [!IMPORTANT]
 > This is a privacy experiment. We have measured audio timing and detector behavior. We have **not** shown that the filter prevents a model from recovering text. Other microphones and unfiltered tracks remain exposed. Mute before entering sensitive information.
@@ -21,18 +21,20 @@ https://github.com/user-attachments/assets/27c49881-955c-4260-8f28-f997d566c600
 
 | I want to… | Download one ZIP | Open after extracting |
 | --- | --- | --- |
-| Stream or record in OBS Studio | **[Download OBS filter](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-OBS-0.1.0-beta.1-win-x64.zip)** | `KeyVeil-OBS-Setup.exe` in `KeyVeil-OBS` |
-| Use voice chat, calls or headphones | **[Download Windows app](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-Desktop-0.1.0-beta.1-win-x64.zip)** | `KeyVeil.exe` in `KeyVeil` |
+| Stream or record in OBS Studio | **[Download OBS filter](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/KeyVeil-OBS-0.1.0-beta.2-win-x64.zip)** | `KeyVeil-OBS-Setup.exe` in `KeyVeil-OBS` |
+| Use voice chat, calls or headphones | **[Download Windows app](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/KeyVeil-Desktop-0.1.0-beta.2-win-x64.zip)** | `KeyVeil.exe` in `KeyVeil` |
 
 1. Open **Downloads** in File Explorer. Right-click the downloaded ZIP, choose **Extract All…** and select **Extract**.
 2. Open the extracted folder and double-click the application in the last column. Windows may hide the `.exe` ending. Keep the other files alongside it.
 3. Follow the matching section below. OBS works directly. Sending audio to a separate call app requires a virtual audio cable.
 
-**Already on the [GitHub release page](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.1)?** Expand **Assets** and choose the file starting with `KeyVeil-OBS-` or `KeyVeil-Desktop-`. You can skip `SHA256SUMS.txt` and anything labeled **source**. The green **Code → Download ZIP** button gives you the source files. If you see folders like `engine` and `tests`, use a download link above.
+**Already on the [GitHub release page](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.2)?** Expand **Assets** and choose the file starting with `KeyVeil-OBS-` or `KeyVeil-Desktop-`. You can skip `SHA256SUMS.txt` and anything labeled **source**. The green **Code → Download ZIP** button gives you the source files. If you see folders like `engine` and `tests`, use a download link above.
 
-The filter targets 64-bit OBS Studio 30.2.3 or newer. The desktop app and OBS installer use .NET Framework 4.8. Windows may warn you because the beta binaries are unsigned. [Verify the SHA-256 checksums](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) or [build from source](CONTRIBUTING.md).
+The filter targets 64-bit OBS Studio 30.2.3 or newer. The desktop app and OBS installer use .NET Framework 4.8. Windows may warn you because the beta binaries are unsigned. [Verify the SHA-256 checksums](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/SHA256SUMS.txt) or [build from source](CONTRIBUTING.md).
 
 ### OBS Studio
+
+**Upgrading from beta 1?** Exit OBS and use the previous installer to remove the old filter first. Setup leaves a different DLL untouched.
 
 1. Exit OBS completely. In `KeyVeil-OBS-Setup.exe`, check your OBS version and select **Install filter**. Confirm the path and keep the installer for removal.
 2. Reopen OBS. In the Audio Mixer, open your microphone's **Filters → + → KeyVeil — Keyboard Privacy**.
@@ -78,9 +80,11 @@ The calibration runs locally. No audio samples or per-key profiles are saved. Se
 
 1. **Detect.** An adaptive detector looks for a rapid rise and decay across frequency bands. It can also respond to consonants and mouse clicks.
 2. **Cover the onset.** A 6 ms delay line holds the original audio for 288 samples at 48 kHz. That gives the detector time to place a synthetic impact just ahead of the delayed tap.
-3. **Vary the sound.** The engine briefly attenuates the original, especially at higher frequencies. Five resonances and a short burst of friction noise create different impacts and releases. Optional independent groups of taps mimic a typing rhythm without generating text.
+3. **Vary the sound.** The engine mixes short [MX Brown and MX Blue recordings](docs/sounds.md) with randomized resonances. Pitch, brightness, decay and stereo position change with each tap. A new impact cancels a pending extra tap so fast typing stays intelligible. Optional groups of independent taps mimic a typing rhythm without generating text.
 
 Speech triggering the filter? Lower **Sensitivity**. Decoys too prominent? Lower **Strength**. **Attenuation only** disables synthesis, leaving more of the original timing audible.
+
+**Which switches are in the demo?** The input is MX Brown. **Mechanical** layers a Blue click over Brown impacts and returns. **Soft** omits the Blue click and rolls off the high end. **Balanced** alternates between the two textures. Calibration adjusts pitch, brightness and decay. It does not identify a switch model.
 
 The idea is motivated by [research on acoustic keystroke classification](https://arxiv.org/abs/2308.01074) and [context-based correction of noisy predictions](https://www.usenix.org/conference/woot25/presentation/ayati). Whether extra rhythms help against those methods is an open question.
 

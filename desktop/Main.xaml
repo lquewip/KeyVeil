@@ -113,7 +113,7 @@
                 <StackPanel>
                   <Grid Height="34">
                     <TextBlock Style="{StaticResource Heading}" Text="«마스킹 설정|Mask settings»"/>
-                    <Button x:Name="Preview" Height="30" FontSize="12" Padding="11,0" HorizontalAlignment="Right" ToolTip="«마이크를 열지 않고 합성 예시를 비교합니다.|Compare a synthetic example without opening a microphone.»">
+                    <Button x:Name="Preview" Height="30" FontSize="12" Padding="11,0" HorizontalAlignment="Right" ToolTip="«마이크를 켜지 않고 실제 타건음 녹음으로 효과를 비교합니다.|Compare settings on recorded typing without turning on the microphone.»">
                       <StackPanel Orientation="Horizontal">
                         <Path Data="M1,0 L9,5 1,10 Z" Fill="#A7F3DF" Margin="0,0,7,0" VerticalAlignment="Center"/>
                         <TextBlock Text="«효과 미리듣기|Preview»"/>

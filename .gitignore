@@ -1,4 +1,5 @@
 /.deps/
+/scripts/__pycache__/
 /build/
 /dist/
 /.vs/

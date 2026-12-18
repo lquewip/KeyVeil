@@ -4,7 +4,7 @@
 
 - 장치 목록 조회는 활성 상태의 장치 이름과 ID, 기본 장치 여부만 읽는다. 마이크 녹음과 출력 재생은 시작하지 않는다.
 - `kv_start`는 요청한 입력, 주 출력, 선택한 모니터의 ID와 방향을 확인한다. 출력 장치 두 개를 같은 ID로 지정할 수 없다. 모든 출력이 준비되어야 캡처를 시작한다.
-- `kv_preview`는 지정한 출력 장치만 열고 합성 예시 6초를 재생한다. 세션을 시작할 때의 설정으로 예시를 만든다. 재생 중 음량은 바꿀 수 있다.
+- `kv_preview`는 지정한 출력 장치만 열고 [실제 갈축 녹음](sounds.md)과 처리 결과를 3초씩 재생한다. 세션을 시작할 때의 설정으로 예시를 만든다. 재생 중 음량은 바꿀 수 있다.
 - `kv_calibrate`는 지정한 입력만 최대 8초간 분석한다. 출력 장치를 열지 않는다. 키보드를 평소처럼 두드리고, 이때 말소리나 주변의 다른 소리가 섞이지 않게 한다.
 - 오디오 호출은 별도 작업 스레드에서 처리한다. 시작 함수의 반환값 0은 작업 스레드 실행에 성공했다는 뜻이다. 실제 동작은 `kv_stats`의 상태로 확인한다.
 - `kv_stop`은 중지 신호를 보낸 후 최대 250ms 동안 종료를 기다린다. 드라이버 정리가 더 걸리면 다음 시작 요청이 `ERROR_BUSY`에 해당하는 HRESULT로 실패할 수 있다. 중지 요청 뒤에는 새 장치를 자동으로 열지 않는다.
@@ -46,15 +46,10 @@
 
 ## Windows x64 빌드와 자동 검사
 
-Visual Studio 2022의 x64 Native Tools 명령 프롬프트에서 프로젝트 루트를 기준으로 실행한다. 다른 DLL 함수를 호출하기 전에 `kv_version()`이 1을 반환하는지 확인한다. 이 버전의 `KvStats`는 72바이트다.
+Visual Studio 2022 Build Tools의 C++ 개발 도구를 설치한 뒤 프로젝트 루트에서 실행한다. 빌드 스크립트는 `audio/Preview.wav`를 검증하고 `build/desktop/PreviewPcm.inc`를 만들어 DLL에 포함한다. 다른 DLL 함수를 호출하기 전에 `kv_version()`이 1을 반환하는지 확인한다. 이 버전의 `KvStats`는 72바이트다.
 
-```bat
-if not exist build\audio mkdir build\audio
-pushd build\audio
-cl /nologo /DKV_AUDIO_EXPORTS /std:c++17 /MT /O2 /EHsc /utf-8 /W4 /LD ..\..\audio\Wasapi.cpp ..\..\engine\KeyVeil.cpp ..\..\audio\Preview.cpp /link ole32.lib avrt.lib /OUT:KeyVeil.Audio.dll /IMPLIB:KeyVeil.Audio.lib
-cl /nologo /std:c++17 /MT /O2 /EHsc /utf-8 /W4 ..\..\tests\audio_tests.cpp ..\..\engine\KeyVeil.cpp ..\..\audio\Preview.cpp /Fe:audio_tests.exe /link ole32.lib KeyVeil.Audio.lib
-audio_tests.exe
-popd
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-desktop.ps1 -Test
 ```
 
 `tests/audio_tests.cpp`는 합성 신호로 형식 변환, 클리핑 방지, 재표본화, 장시간 시계 오차, 반복되는 긴 출력 요청, 입력 단절 후 양쪽 출력의 무음, 모니터 음량 전환, 보정 시간과 결과, 게임 모드 예시, 지연 계산을 확인한다. 장치 목록을 조회하며, 시작과 중지 검사는 존재하지 않는 ID만 사용한다. 실제 마이크 녹음, 스피커 재생, 가상 케이블 연결 및 방송 앱에서의 지연은 자동 검사 범위에 포함하지 않는다.

@@ -12,6 +12,10 @@ The detector looks at half-millisecond intervals with about 3.5 ms of subsequent
 
 The Windows app estimates its local path delay from the capture packet timestamp, queue depth, DSP delay and playback padding. The estimate uses a fallback when the timestamp is unreliable. It excludes physical hardware, the internal delay of virtual devices, conferencing software and network transport. The README screenshot uses simulated readings.
 
+## Listening example
+
+The [six-second comparison](../assets/KeyVeil-AB.wav) uses a [real MX Brown recording](sounds.md) and the default Balanced profile. At 48 kHz the unprocessed half matches all 144,000 samples from the embedded reference. RMS levels are −31.60 and −31.17 dBFS, with peaks of −6.02 and −7.97 dBFS. The input produced 25 detected events. The 60 sounds added include impacts, rebounds and lighter returns. Neither number measures the actual key count.
+
 ## What happens when you speak?
 
 [The optional recording test](../scripts/test-recordings.ps1) uses seven public clips, two controlled levels of synthetic taps mixed with speech, and a mix of a voice and an actual keyboard. See [sources, licenses, complete measurements and settings](recordings.md). The engine was tuned using these same clips. They are useful for regression checks and unsuitable as an independent evaluation.

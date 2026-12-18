@@ -8,12 +8,36 @@ try {
     $vs = & $finder -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
     if (!$vs) { throw 'Install VS 2022 Build Tools with the desktop C++ workload.' }
     if (!$UiOnly) {
+        # Embed only the signed PCM samples, with no runtime file dependency.
+        $wav = [IO.File]::ReadAllBytes((Resolve-Path 'audio\Preview.wav').Path)
+        $bytes = 48000 * 3 * 2
+        if ($wav.Length -ne 44 + $bytes -or
+            [Text.Encoding]::ASCII.GetString($wav,0,4) -cne 'RIFF' -or
+            [BitConverter]::ToInt32($wav,4) -ne 36 + $bytes -or
+            [Text.Encoding]::ASCII.GetString($wav,8,8) -cne 'WAVEfmt ' -or
+            [BitConverter]::ToInt32($wav,16) -ne 16 -or
+            [BitConverter]::ToInt16($wav,20) -ne 1 -or
+            [BitConverter]::ToInt16($wav,22) -ne 1 -or
+            [BitConverter]::ToInt32($wav,24) -ne 48000 -or
+            [BitConverter]::ToInt32($wav,28) -ne 96000 -or
+            [BitConverter]::ToInt16($wav,32) -ne 2 -or
+            [BitConverter]::ToInt16($wav,34) -ne 16 -or
+            [Text.Encoding]::ASCII.GetString($wav,36,4) -cne 'data' -or
+            [BitConverter]::ToInt32($wav,40) -ne $bytes) {
+            throw 'Expected Preview.wav with a 44-byte header and 3 seconds of 48 kHz mono PCM16.'
+        }
+        $pcm = [int16[]]::new($bytes / 2)
+        [Buffer]::BlockCopy($wav,44,$pcm,0,$bytes)
+        $lines = for ($i = 0; $i -lt $pcm.Length; $i += 48) {
+            ($pcm[$i..($i + 47)] -join ',') + ','
+        }
+        Set-Content -LiteralPath "$out\PreviewPcm.inc" -Value $lines -Encoding Ascii
         @"
 @echo off
 setlocal
 call "$vs\Common7\Tools\VsDevCmd.bat" -no_logo -arch=x64 -host_arch=x64 || exit /b 1
 cd /d "%~dp0"
-set "flags=/nologo /std:c++17 /EHsc /MT /O2 /utf-8 /W4 /WX /guard:cf /I..\..\engine"
+set "flags=/nologo /std:c++17 /EHsc /MT /O2 /utf-8 /W4 /WX /guard:cf /I..\..\engine /I."
 set "linkflags=/OPT:REF /OPT:ICF /DYNAMICBASE /NXCOMPAT /guard:cf /Brepro"
 cl %flags% /DKV_AUDIO_EXPORTS /LD ..\..\audio\Wasapi.cpp ..\..\audio\Preview.cpp ..\..\engine\KeyVeil.cpp /link ole32.lib avrt.lib /OUT:KeyVeil.Audio.dll /IMPLIB:KeyVeil.Audio.lib %linkflags% || exit /b 1
 if "%1" NEQ "test" exit /b 0

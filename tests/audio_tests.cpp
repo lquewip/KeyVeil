@@ -5,6 +5,8 @@
 #include "../audio/Preview.h"
 #include <cstdio>
 #include <cstdlib>
+#include <random>
+#include <stdexcept>
 #include <thread>
 
 using namespace keyveil::audio;
@@ -134,6 +136,21 @@ void monitorRamp() {
     }
 }
 
+// At 48 kHz the first contact begins 20 ms before the simulated gap.
+std::vector<float> contacts() {
+    std::vector<float> signal(3 * 48000);
+    std::minstd_rand rng(12);
+    for (unsigned start = 13440; start < 134400; start += 9600) {
+        for (unsigned i = 0; i < 1600; ++i) {
+            const double t = i / 48000.;
+            const double noise = (double(rng()) / rng.max() - .5) * std::exp(-640 * t);
+            const double ring = std::sin(6.28318530718 * 2300 * t) * std::exp(-205 * t);
+            signal[start + i] = static_cast<float>(.15 * noise + .08 * ring);
+        }
+    }
+    return signal;
+}
+
 void gapRecovery() {
     keyveil::Processor processor(48000, 123);
     keyveil::Settings settings;
@@ -151,7 +168,7 @@ void gapRecovery() {
     };
     // The last impulse is still in the DSP delay. A recent synthetic tap
     // leaves active voices and audio in both independent resampler queues.
-    const auto phrase = keyveil::makePreview(48000, settings);
+    const auto phrase = contacts();
     for (unsigned i = 0; i < 30; ++i) {
         std::copy_n(phrase.data() + i * 480, 480, block);
         if (i == 29) block[479] = 1.f;
@@ -217,6 +234,44 @@ double tone(double frequency) {
     return std::sqrt(energy / (90 * 160));
 }
 
+void previewRecording() {
+    static constexpr std::int16_t pcm[] = {
+#include "PreviewPcm.inc"
+    };
+    keyveil::Settings settings;
+    settings.guard = true;
+    constexpr auto seed = 20261218;
+    const auto clip = keyveil::makePreview(48000, settings, seed);
+    require(clip.size() == 288000, "native preview length");
+    for (unsigned i = 0; i < 144000; ++i)
+        require(clip[i] == pcm[i] / 32768.f, "native PCM reference unchanged");
+    require(clip == keyveil::makePreview(48000, settings, seed), "repeatable seeded preview");
+    const auto other = keyveil::makePreview(48000, settings, seed + 1);
+    require(std::equal(clip.begin(), clip.begin() + 144000, other.begin()) && clip != other,
+            "seed affects only masked section");
+    std::vector<float> expected(clip.begin(), clip.begin() + 144000);
+    float* mono = expected.data();
+    keyveil::Processor dsp(48000, seed);
+    dsp.process(&mono, 1, 144000, settings);
+    for (unsigned i = 0; i < 480; ++i)
+        expected[143999 - i] *= static_cast<float>(i) / 480.f;
+    require(std::equal(expected.begin(), expected.end(), clip.begin() + 144000), "masked copy with fade");
+
+    settings.strength = 0;
+    for (unsigned rate : {16000u, 44100u, 48000u, 192000u}) {
+        const auto dry = keyveil::makePreview(rate, settings, seed);
+        require(dry.size() == rate * 6 && std::equal(dry.begin(), dry.begin() + rate * 3,
+                dry.begin() + rate * 3), "exact bypass at playback rate");
+        require(*std::max_element(dry.begin(), dry.end()) > .001f, "nonempty resampled recording");
+    }
+    for (unsigned rate : {15999u, 192001u}) {
+        try {
+            keyveil::makePreview(rate, settings);
+            require(false, "unsupported preview rate");
+        } catch (const std::invalid_argument&) {}
+    }
+}
+
 void dualRender() {
     keyveil::Settings settings;
     const auto phrase = keyveil::makePreview(48000, settings);
@@ -252,9 +307,9 @@ void dualRender() {
 
 void calibration() {
     constexpr unsigned rate = 48000;
-    const auto example = keyveil::makePreview(rate, {});
+    const auto signal = contacts();
     CalibrationWindow window(rate);
-    const float* data[2] = {example.data(), example.data()};
+    const float* data[2] = {signal.data(), signal.data()};
     require(!window.done(7999) && window.done(8000), "deadline without input");
     require(!window.consume(data, 2, 480) && !window.hits() && !window.code(), "silent calibration");
     require(window.consume(data, 2, rate * 3) > 0, "synthetic capture peak");
@@ -270,7 +325,8 @@ void calibration() {
     keyveil::Settings settings;
     settings.toneCode = code;
     settings.guard = settings.quiet = true;
-    const auto quiet = keyveil::makePreview(rate, settings);
+    const auto example = keyveil::makePreview(rate, {}, 123);
+    const auto quiet = keyveil::makePreview(rate, settings, 123);
     require(std::equal(quiet.begin(), quiet.begin() + rate * 3, example.begin()), "reference unchanged");
     require(!std::equal(quiet.begin() + rate * 3, quiet.end(), example.begin() + rate * 3),
             "quiet rendering changes processed section");
@@ -372,6 +428,7 @@ int main() {
     const double pass = tone(1000), stop = tone(12000);
     std::printf("96 -> 16 kHz, pass %.6f, stop %.6f RMS\n", pass, stop);
     require(pass > .35 && pass < .36 && stop < .001, "anti-aliasing");
+    previewRecording();
     dualRender();
     calibration();
     latency();

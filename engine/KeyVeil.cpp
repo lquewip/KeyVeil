@@ -12,6 +12,8 @@ bool validTone(unsigned code) noexcept {
 }
 
 namespace {
+#include "Mechanical.inc"
+
 constexpr unsigned maxChannels = 8;
 constexpr unsigned maxDelay = 1152; // 6 ms at 192 kHz
 constexpr float pi = 3.14159265359f;
@@ -232,9 +234,81 @@ struct Event {
     Accent accent{};
 };
 
+// Blend a short, publicly recorded switch impact with a lighter click.
+// The fixed bank is read directly. No microphone samples enter this layer.
+struct Contact {
+    unsigned index = 0, click = 0;
+    float position = 0, step = 0, gain = 0, blue = 0, fall = 0;
+    float memory = 0, cutoff = 0;
+    static constexpr int radius = mechanical::padding - 1;
+    float kernel[radius + 1]{};
+
+    void prepareLowPass() noexcept {
+        // For decimation only. A symmetric 23-tap windowed sinc reads the
+        // already available bank data, adding no delay to the live signal.
+        const float edge = 1.f / step - .105f;
+        float sum = kernel[0] = edge;
+        for (int k = 1; k <= radius; ++k) {
+            const float x = pi * static_cast<float>(k);
+            kernel[k] = std::sin(edge * x) / x * (.54f + .46f * std::cos(x / radius));
+            sum += 2.f * kernel[k];
+        }
+        for (auto& weight : kernel) weight /= sum;
+    }
+
+    unsigned start(float rate, const Event& event, float pitch, float brightness,
+                   const Tone& custom, Random& rng) noexcept {
+        index = event.release ? mechanical::attacks + rng.next() % mechanical::returns
+                              : rng.next() % mechanical::attacks;
+        click = mechanical::attacks + mechanical::returns + unsigned(event.release);
+        position = memory = 0;
+        // Correlated pitch changes keep the plate sound recognizable from tap to tap.
+        const float tuning = event.code ? .72f + .56f * custom.pitch : (event.hard ? 1.02f : .95f);
+        const float speed = std::clamp(tuning * (.5f + .5f * pitch) *
+            (event.accent.wide ? .88f : 1.f), .63f, 1.38f);
+        step = mechanical::rate * speed / rate;
+        if (step > 1.f) prepareLowPass();
+        gain = event.level * (event.release ? .76f : .88f);
+        blue = brightness * rng.range(.12f, .34f);
+        const float hz = event.code ? 1450.f + 9500.f * brightness
+                                    : (event.hard ? 10300.f : 4900.f);
+        cutoff = 1.f - std::exp(-2.f * pi * hz / rate);
+        fall = std::exp(-(event.code ? 86.f * (1.f - custom.duration) : 5.f) / rate);
+        return static_cast<unsigned>(std::ceil(mechanical::frames / step));
+    }
+
+    float read(unsigned row, unsigned at, float t) const noexcept {
+        const auto* x = mechanical::samples[row] + mechanical::padding + at;
+        if (step > 1.f) {
+            float p = kernel[0] * x[0], q = kernel[0] * x[1];
+            for (int k = 1; k <= radius; ++k) {
+                p += kernel[k] * (x[-k] + x[k]);
+                q += kernel[k] * (x[1-k] + x[1+k]);
+            }
+            return p + t * (q - p);
+        }
+        const float a = x[-1], b = x[0], c = x[1], d = x[2];
+        return b + .5f * t * (c - a + t * (2.f * a - 5.f * b + 4.f * c - d +
+               t * (3.f * (b - c) + d - a)));
+    }
+
+    float next() noexcept {
+        if (position >= mechanical::frames) return 0;
+        const auto at = static_cast<unsigned>(position);
+        const float t = position - static_cast<float>(at);
+        float impact = read(index, at, t);
+        if (blue > 0) impact += blue * read(click, at, t);
+        memory += cutoff * (impact - memory);
+        position += step;
+        gain *= fall;
+        return memory * gain / 32768.f;
+    }
+};
+
 struct Voice {
     Mode modes[5]{};
-    unsigned remaining = 0;
+    Contact contact{};
+    unsigned remaining = 0, textureFrames = 0;
     float pan[maxChannels]{}, texture[maxChannels]{};
     float grain1 = 0, grain2 = 0, friction = 0, fade = 0;
     float noise = 0, decay = 0, color = 0, strike = 0, rise = 0;
@@ -264,7 +338,8 @@ struct Voice {
         grain1 = grain2 = 0;
         friction = .88f;
         fade = std::exp(-1000.f / (rate * length * (release ? 5.8f : 9.2f)));
-        remaining = unsigned(rate * length * .048f);
+        textureFrames = unsigned(rate * length * .042f);
+        remaining = std::max(textureFrames, contact.start(rate, event, pitch, colorMix, custom, rng));
         noise = level * (code ? .19f + .40f * colorMix : (hard ? .46f : .30f));
         decay = std::exp(-1000.f / (rate * length * rng.range(1.25f, 3.2f)));
         const float cutoff = code ? 2300.f + 9100.f * colorMix : (hard ? 8100.f : 4300.f);
@@ -279,11 +354,18 @@ struct Voice {
 
     void add(float* out, unsigned channels, Random& rng) noexcept {
         --remaining;
+        const float impact = contact.next();
+        if (!textureFrames) {
+            for (unsigned c = 0; c < channels; ++c)
+                out[c] += impact * (1.f + .07f * pan[c]);
+            return;
+        }
+        --textureFrames;
         const float common = rng.range(-.84f, .84f);
-        const float contact = common * friction;
-        const float roughness = contact - grain2;
+        const float scrape = common * friction;
+        const float roughness = scrape - grain2;
         grain2 = grain1;
-        grain1 = contact;
+        grain1 = scrape;
         friction *= fade;
         float body = 0, side = 0;
         for (auto& m : modes) {
@@ -296,7 +378,8 @@ struct Voice {
         for (unsigned c = 0; c < channels; ++c) {
             const float grain = common + rng.range(-.41f, .41f);
             texture[c] += color * (grain - texture[c]);
-            out[c] += (body + side * pan[c] + texture[c] * noise) * (1.f - strike);
+            const float detail = body + side * pan[c] + texture[c] * noise;
+            out[c] += (impact * (1.f + .07f * pan[c]) + .16f * detail) * (1.f - strike);
         }
         noise *= decay;
     }
@@ -419,6 +502,8 @@ struct Processor::Impl {
     unsigned pos = 0, filled = 0, previousChannels = 0;
     unsigned cooldown = 0, hold = 0;
     Cadence group{};
+    unsigned extraWait = 0;
+    float extraLevel = 0;
     unsigned code = 0;
     float duck = 0, depth = 0, strength = 0;
 
@@ -452,6 +537,7 @@ struct Processor::Impl {
     void muteVoices() noexcept {
         for (auto& v : voices) v.remaining = 0;
         for (auto& e : events) e.level = 0;
+        extraWait = 0;
         group = {};
     }
 
@@ -482,8 +568,9 @@ struct Processor::Impl {
         auto& r = accent.pitch ? guardRng : rng;
         const bool hard = code || profile == 1 || (profile != 2 && r.next() % 2 == 0);
         schedule({wait, level, hard, false, code, accent});
-        if (r.range(0, 1) < .74f)
-            schedule({wait + ms(r.range(2.3f, 9.5f)), level * r.range(.23f, .65f), hard, true, code, accent});
+        // The recordings already contain the key's mechanical rebound.
+        if (r.range(0, 1) < .26f)
+            schedule({wait + ms(r.range(2.3f, 7.f)), level * r.range(.12f, .32f), hard, true, code, accent});
         if (r.range(0, 1) < .64f)
             schedule({wait + ms(r.range(39, 123)), level * r.range(.26f, .67f), hard, true, code, accent});
     }
@@ -499,9 +586,13 @@ struct Processor::Impl {
         const unsigned lead = delay - context * hop;
         const unsigned advance = ms(rng.range(.58f, 1.32f));
         tap(lead - std::min(lead, advance), level * rng.range(.91f, 1.36f), profile);
+        // Add a new tap in the gap only if the typist leaves one. The onset
+        // above always fires, even in dense runs of key presses and releases.
+        extraWait = 0;
         if (rng.range(0, 1) < .72f) {
-            const float gap = rng.range(0, 1) < .24f ? rng.range(38, 71) : rng.range(78, 158);
-            tap(ms(gap), level * rng.range(.48f, 1.05f), profile);
+            const float gap = rng.range(0, 1) < .24f ? rng.range(55, 78) : rng.range(82, 158);
+            extraWait = ms(gap);
+            extraLevel = level * rng.range(.58f, 1.05f);
         }
     }
 
@@ -590,6 +681,7 @@ struct Processor::Impl {
             }
             float mix[maxChannels]{};
             if (!settings.quiet) {
+                if (extraWait && --extraWait == 0) tap(0, extraLevel, settings.profile);
                 if (settings.guard) guard(settings.profile);
                 play(mix, channels);
                 if (settings.lfeChannel < channels) mix[settings.lfeChannel] = 0;

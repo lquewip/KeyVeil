@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
-# KeyVeil 0.1.0-beta.1 · OBS Studio
+# KeyVeil 0.1.0-beta.2 · OBS Studio
 
 ## Windows x64 설치 및 제거
 

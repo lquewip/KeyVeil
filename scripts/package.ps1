@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    $version = '0.1.0-beta.1'
+    $version = '0.1.0-beta.2'
     $root = (Get-Location).Path
     $out = Join-Path $root 'dist'
     New-Item -ItemType Directory -Path $out -Force | Out-Null
@@ -70,6 +70,7 @@ try {
         'KeyVeil.Audio.dll' = 'build\desktop\KeyVeil.Audio.dll'
         'START-HERE.txt' = 'docs\desktop.txt'
         'LICENSE.txt' = 'LICENSE'
+        'SOUNDS.txt' = 'docs\sounds.md'
     })
     Write-DistributionArchive $obs 'KeyVeil-OBS' ([ordered]@{
         'KeyVeil-OBS-Setup.exe' = 'build\setup\KeyVeil-OBS-Setup.exe'
@@ -78,6 +79,7 @@ try {
         'LICENSE-GPL-2.0-or-later.txt' = 'obs\LICENSE'
         'LICENSE-MIT.txt' = 'LICENSE'
         'LICENSING.txt' = 'LICENSING.md'
+        'SOUNDS.txt' = 'docs\sounds.md'
         $source = "dist\$source"
     })
 
