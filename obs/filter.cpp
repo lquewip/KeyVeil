@@ -145,6 +145,16 @@ void onEnable(void* ptr, calldata_t* data)
     if (!calldata_bool(data, "enabled")) requestReset(ptr);
 }
 
+void onFilterRemove(void* ptr, obs_source_t*)
+{
+    requestReset(ptr);
+}
+
+const char* filterName(void*)
+{
+    return tr("KeyVeil — 키보드 소리 보호", "KeyVeil — Keyboard Privacy");
+}
+
 void* create(obs_data_t* settings, obs_source_t* source)
 {
     obs_audio_info info{};
@@ -260,10 +270,10 @@ bool obs_module_load()
     i.id = id;
     i.type = OBS_SOURCE_TYPE_FILTER;
     i.output_flags = OBS_SOURCE_AUDIO;
-    i.get_name = [](void*) { return tr("KeyVeil — 키보드 소리 보호", "KeyVeil — Keyboard Privacy"); };
+    i.get_name = filterName;
     i.create = create;
     i.destroy = destroy;
-    i.filter_remove = [](void* ptr, obs_source_t*) { requestReset(ptr); };
+    i.filter_remove = onFilterRemove;
     i.get_defaults = defaults;
     i.get_properties = properties;
     i.update = update;
