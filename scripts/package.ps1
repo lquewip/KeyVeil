@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    $version = '0.1.0-beta.2'
+    $version = '0.1.0-beta.3'
     $root = (Get-Location).Path
     $out = Join-Path $root 'dist'
     New-Item -ItemType Directory -Path $out -Force | Out-Null

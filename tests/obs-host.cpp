@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Headless integration test. Only an in-memory test source and KeyVeil are loaded.
 #include <obs.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -48,12 +49,156 @@ void inspect(void* ptr, obs_source_t*, const audio_data* result, bool)
     p.received = true;
 }
 
+void testTransitions()
+{
+    auto source = obs_source_create_private("test_signal", "Mono input", nullptr);
+    auto settings = obs_data_create();
+    obs_data_set_bool(settings, "quiet", true);
+    obs_data_set_bool(settings, "guard", true);
+    obs_data_set_string(settings, "tone_code", "658932");
+    obs_data_set_int(settings, "strength", 62);
+    obs_data_set_int(settings, "sensitivity", 41);
+    auto filter = obs_source_create_private(id, "Persisted filter", settings);
+    obs_data_release(settings);
+    CHECK(source && filter);
+    obs_source_filter_add(source, filter);
+    obs_source_set_enabled(filter, false);
+    auto saved = obs_save_source(source);
+    CHECK(saved);
+    auto json = obs_data_get_json(saved);
+    CHECK(json);
+    auto restored = obs_data_create_from_json(json);
+    CHECK(restored);
+    obs_data_release(saved);
+    obs_source_release(filter);
+    obs_source_release(source);
+    obs_wait_for_destroy_queue();
+
+    source = obs_load_private_source(restored);
+    obs_data_release(restored);
+    CHECK(source);
+    filter = obs_source_get_filter_by_name(source, "Persisted filter");
+    CHECK(filter && !obs_source_enabled(filter));
+    settings = obs_source_get_settings(filter);
+    CHECK(settings && obs_data_get_bool(settings, "quiet") && obs_data_get_bool(settings, "guard"));
+    CHECK(!std::strcmp(obs_data_get_string(settings, "tone_code"), "658932"));
+    CHECK(obs_data_get_int(settings, "strength") == 62 && obs_data_get_int(settings, "sensitivity") == 41);
+    obs_data_release(settings);
+    std::puts("Passed source JSON round trip with disabled filter");
+
+    // OBS converts packed mono to planar stereo before calling the filter.
+    static constexpr unsigned chunk = 480;
+    float mono[chunk]{};
+    obs_source_audio audio{};
+    audio.format = AUDIO_FORMAT_FLOAT;
+    audio.samples_per_sec = 48000;
+    audio.frames = chunk;
+    audio.speakers = SPEAKERS_MONO;
+    audio.data[0] = reinterpret_cast<uint8_t*>(mono);
+    audio.timestamp = 123456000000ULL;
+    struct Capture {
+        uint64_t timestamp;
+        int delay;
+        float value;
+        bool received;
+    } capture{};
+    auto inspectStereo = [](void* ptr, obs_source_t*, const audio_data* out, bool muted) {
+        auto& c = *static_cast<Capture*>(ptr);
+        CHECK(!c.received && out->timestamp == c.timestamp && out->frames == chunk);
+        CHECK(muted == (c.delay < 0));
+        c.received = true;
+        for (int ch = 0; ch < 2; ++ch) {
+            auto plane = reinterpret_cast<const float*>(out->data[ch]);
+            CHECK(plane);
+            for (unsigned j = 0; j < chunk; ++j)
+                CHECK(plane[j] == (muted || j < static_cast<unsigned>(c.delay) ? 0.f : c.value));
+        }
+    };
+    obs_source_add_audio_capture_callback(source, inspectStereo, &capture);
+    auto send = [&](float value, int delay) {
+        for (auto& sample : mono) sample = value;
+        capture = {audio.timestamp, delay, value, false};
+        obs_source_output_audio(source, &audio);
+        CHECK(capture.received);
+        audio.timestamp += 10000000ULL;
+    };
+    constexpr int lookahead = 288; // 6 ms at 48 kHz
+    send(.05f, 0);
+    obs_source_set_enabled(filter, true);
+    send(.11f, lookahead);
+    obs_source_set_enabled(filter, true); // Reapplying the same state must keep audio continuous.
+    send(.11f, 0);
+    obs_source_set_enabled(filter, false);
+    send(.22f, 0);
+    obs_source_set_enabled(filter, true);
+    send(0.f, 0);
+    send(.11f, lookahead);
+    std::puts("Passed 10 ms filter bypass and reactivation");
+
+    obs_source_set_enabled(filter, false);
+    obs_source_set_enabled(filter, true);
+    send(0.f, 0);
+    send(.11f, lookahead);
+    obs_source_filter_remove(source, filter);
+    obs_source_filter_add(source, filter);
+    send(0.f, 0);
+    send(.11f, lookahead);
+    std::puts("Passed between-packet toggle and filter reattachment");
+
+    obs_source_set_muted(source, true);
+    for (int i = 0; i < 10; ++i) send(.33f, -1);
+    obs_source_set_muted(source, false);
+    send(0.f, 0);
+    send(.11f, lookahead);
+    obs_source_set_muted(source, true);
+    send(.33f, -1);
+    obs_source_set_muted(source, false);
+    send(.11f, lookahead + 96); // Discard the first 2 ms after a manual mute.
+    send(.11f, 0);
+    std::puts("Passed 100 ms parent mute and unmute");
+
+    audio.timestamp += 70000000ULL;
+    send(0.f, 0);
+    send(.11f, lookahead);
+    obs_source_remove_audio_capture_callback(source, inspectStereo, &capture);
+
+    // The OBS resampler can carry the last muted input samples into the
+    // next packet. Check both the boundary and the following delay line.
+    int packets = 0;
+    auto expectSilence = [](void* ptr, obs_source_t*, const audio_data* out, bool) {
+        ++*static_cast<int*>(ptr);
+        CHECK(out->frames > 0);
+        for (int ch = 0; ch < 2; ++ch) {
+            auto plane = reinterpret_cast<const float*>(out->data[ch]);
+            CHECK(plane);
+            for (unsigned j = 0; j < out->frames; ++j) CHECK(plane[j] == 0.f);
+        }
+    };
+    obs_source_add_audio_capture_callback(source, expectSilence, &packets);
+    audio.samples_per_sec = 44100;
+    audio.frames = 441;
+    for (int i = 0; i < 12; ++i) {
+        if (i == 0 || i == 10) obs_source_set_muted(source, i == 0);
+        std::fill_n(mono, audio.frames, i < 10 ? .33f : 0.f);
+        obs_source_output_audio(source, &audio);
+        audio.timestamp += 10000000ULL;
+    }
+    CHECK(packets == 12);
+    obs_source_remove_audio_capture_callback(source, expectSilence, &packets);
+    std::puts("Passed mute and unmute across 44.1 to 48 kHz resampling");
+    obs_source_filter_remove(source, filter);
+    obs_source_release(filter);
+    obs_source_release(source);
+    obs_wait_for_destroy_queue();
+}
+
 void run(unsigned rate, speaker_layout layout, unsigned lfe = 8)
 {
     // Create before OBS has a mix format to exercise initialization failure.
     auto unavailable = rate == 44100 ? obs_source_create_private(id, "No mix", nullptr) : nullptr;
     obs_audio_info info{rate, layout};
     CHECK(obs_reset_audio(&info));
+    if (rate == 48000 && layout == SPEAKERS_STEREO) testTransitions();
     auto source = obs_source_create_private("test_signal", "Synthetic", nullptr);
     auto filter = obs_source_create_private(id, "Test filter", nullptr);
     CHECK(source && filter);

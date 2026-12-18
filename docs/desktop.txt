@@ -1,4 +1,4 @@
-KeyVeil 0.1.0-beta.2   /   Windows x64
+KeyVeil 0.1.0-beta.3   /   Windows x64
 https://github.com/lquewip/KeyVeil
 
 한국어

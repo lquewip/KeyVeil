@@ -31,11 +31,29 @@ The isolated synthetic taps matched in all 110 windows for each setting. Neither
 
 Four real keyboard recordings produced 3.89–8.67 triggers per second. There is no ground-truth count of physical key presses in those clips. A switch press and release can trigger separately. The first eight seconds of three clips produced a timbre code. The Model M clip yielded only three qualifying events in that interval, below the six required.
 
+## OBS Studio recordings
+
+We ran the Windows x64 builds of OBS Studio 30.2.3 and 33.0.3 in [portable mode](https://obsproject.com/kb/portable-mode) with separate test profiles. OBS discovered the plugin in its [normal portable location](obs-setup.md). Each run wrote an MKV with six audio tracks. The inputs were a timing signal, the public [MX Brown clip](sounds.md) and test pulses. No microphone or desktop audio was captured.
+
+| Test with KeyVeil beta 3 | OBS 30.2.3 | OBS 33.0.3 |
+| --- | --- | --- |
+| 48 kHz, stereo PCM and AAC | 288 samples | 288 samples |
+| 44.1 kHz, stereo PCM and AAC | 265 samples | 265 samples |
+| 48 kHz, mono PCM | 288 samples | 288 samples |
+| 48 kHz PCM, strength 0% or filter disabled | Matched the dry track | Matched the dry track |
+| Manual mixer mute and a 10 ms filter bypass | No residual test pulse | No residual test pulse |
+
+The numbers measure **added filter delay** relative to an unfiltered track in the same file. A test source sent the same mono input to six mixer slots with identical timestamps. This avoids timing differences from starting six independent media players. We aligned the decoded tracks using a frequency sweep, then compared the typing segment. The default filter changed the waveform. Attenuation alone reduced RMS by about 2 dB on the 48 kHz stereo PCM clip. The sixth track also enabled decoys in quiet gaps. This test does not measure device, encoder or network delay.
+
+**Why update from beta 2?** With an active filter, a pulse sent only during a mixer mute could reappear after unmuting. We recorded 283 samples above 0.30 on the default track in each 48 kHz stereo PCM test. A separate 10 ms filter bypass replayed 288 samples of the previous signal. Beta 3 recorded zero matching samples in both checks. It clears queued audio and discards the first 2 ms of input after a detected manual mute to cover the resampler tail. It leaves packet timestamps and ongoing latency unchanged.
+
+This was a local recording test. Push-to-talk, push-to-mute, physical microphones, third-party filters and live streaming need separate testing. Filter bypass passes through the original sound. Always check for another copy of the microphone on your broadcast track.
+
 ## Integration checks
 
 - The Windows router tests simulate unlike sample rates, opposing device clock errors, long render requests, gaps, gain ramps and separate monitor output. No actual capture or playback stream opens during the tests.
 - The WPF tests use sample devices and simulated readings. They exercise route checks, device loss, calibration, preview cancellation, preferences and the English and Korean screens.
-- The OBS test host loads the actual plugin with libobs 30.2.3 and 33.0.3. Tests cover seven channel layouts, low-frequency effects, rate changes, bypass and reactivation. These checks do not exercise a live broadcast.
+- Run `./scripts/build-obs.ps1 -Test -Test33` from PowerShell on a [configured Windows build machine](../CONTRIBUTING.md). The [OBS test host](../tests/obs-host.cpp) loads the plugin with libobs 30.2.3 and 33.0.3. It checks seven channel layouts, low-frequency effects, rate changes, saved settings, bypass, reattachment and mute transitions with and without resampling. The full Studio recordings above were a separate release check.
 - Installer tests create temporary versions of both OBS folder layouts and verify byte equality, partial writes, competing installations, unknown files and removal.
 
 A useful next result is a real headset and keyboard test with the call app's own noise suppression enabled and disabled. [Describe the difference](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) without uploading private audio.

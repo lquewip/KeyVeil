@@ -42,7 +42,7 @@
             <TextBlock Style="{StaticResource Caption}" LineHeight="19" Margin="0,7,0,19" Text="«트레이에 있는 동안에도 실행 중인 처리는 계속됩니다.|Processing continues while hidden in the tray.»"/>
             <CheckBox x:Name="Korean" Content="«한국어로 표시  ·  다음 실행부터 적용|Use Korean  ·  on next launch»"/>
             <Border Background="{StaticResource Edge}" Height="1" Margin="0,20"/>
-            <TextBlock Text="KeyVeil  0.1.0-beta.2" FontWeight="SemiBold"/>
+            <TextBlock Text="KeyVeil  0.1.0-beta.3" FontWeight="SemiBold"/>
             <TextBlock x:Name="Diagnostics" LineHeight="19" Margin="0,7,0,0" Style="{StaticResource Caption}"/>
           </StackPanel>
           <StackPanel x:Name="PreviewPanel" Visibility="Collapsed">

@@ -4,6 +4,12 @@ EXPORTS
 blog
 obs_get_locale
 obs_get_audio_info
+obs_filter_get_parent
+obs_source_muted
+obs_source_get_signal_handler
+signal_handler_connect
+signal_handler_disconnect
+calldata_get_data
 obs_data_get_int
 obs_data_get_bool
 obs_data_set_default_int

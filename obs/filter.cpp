@@ -96,11 +96,14 @@ obs_properties_t* properties(void*)
 }
 
 struct Filter {
-    explicit Filter(unsigned hz) : rate(hz), dsp(hz) {}
+    Filter(unsigned hz, obs_source_t* self) : source(self), rate(hz), dsp(hz) {}
+    obs_source_t* const source; // Owned by OBS. The parent is queried only inside filter_audio.
     const unsigned rate;
     keyveil::Processor dsp;
     std::atomic<uint64_t> params{0};
+    std::atomic<bool> resetPending{false};
     unsigned channels = 0;
+    uint32_t unmuteFrames = 0;
     uint64_t expected = 0;
     bool failed = false;
 };
@@ -110,6 +113,7 @@ struct Filter {
 char unavailable;
 
 static_assert(std::atomic<uint64_t>::is_always_lock_free);
+static_assert(std::atomic<bool>::is_always_lock_free);
 constexpr uint64_t guardBit = 1ULL << 24;
 constexpr uint64_t quietBit = 1ULL << 25;
 
@@ -126,13 +130,29 @@ void update(void* ptr, obs_data_t* s)
     static_cast<Filter*>(ptr)->params.store(word, std::memory_order_relaxed);
 }
 
-void* create(obs_data_t* settings, obs_source_t*)
+// OBS skips filter_audio entirely while the filter is disabled. A short
+// bypass can look like a normal packet interval. Only the audio thread
+// may discard the lookahead samples and pending decoys.
+void requestReset(void* ptr)
+{
+    if (ptr != &unavailable)
+        static_cast<Filter*>(ptr)->resetPending.store(true, std::memory_order_release);
+}
+
+void onEnable(void* ptr, calldata_t* data)
+{
+    // OBS also signals redundant "enabled = true" writes.
+    if (!calldata_bool(data, "enabled")) requestReset(ptr);
+}
+
+void* create(obs_data_t* settings, obs_source_t* source)
 {
     obs_audio_info info{};
     if (obs_get_audio_info(&info) && info.samples_per_sec >= 16000 && info.samples_per_sec <= 192000) {
         try {
-            auto f = new Filter(info.samples_per_sec);
+            auto f = new Filter(info.samples_per_sec, source);
             update(f, settings);
+            signal_handler_connect(obs_source_get_signal_handler(source), "enable", onEnable, f);
             return f;
         } catch (...) {
             // Never propagate C++ exceptions into libobs.
@@ -140,6 +160,14 @@ void* create(obs_data_t* settings, obs_source_t*)
     }
     blog(LOG_ERROR, "[KeyVeil] Source muted. Check audio settings (16-192 kHz) and restart OBS.");
     return &unavailable;
+}
+
+void destroy(void* ptr)
+{
+    if (ptr == &unavailable) return;
+    auto f = static_cast<Filter*>(ptr);
+    signal_handler_disconnect(obs_source_get_signal_handler(f->source), "enable", onEnable, f);
+    delete f;
 }
 
 obs_audio_data* mute(Filter& f)
@@ -164,6 +192,7 @@ obs_audio_data* process(void* ptr, obs_audio_data* audio)
     if (!obs_get_audio_info(&info) || info.samples_per_sec != f.rate) return mute(f);
     if (!s.strength) {
         f.channels = 0;
+        f.unmuteFrames = 0;
         return audio;
     }
     auto count = get_audio_channels(info.speakers);
@@ -181,9 +210,31 @@ obs_audio_data* process(void* ptr, obs_audio_data* audio)
         if (!audio->data[i]) return mute(f);
         planes[i] = reinterpret_cast<float*>(audio->data[i]);
     }
+    // A manually muted source still feeds its filters before OBS applies
+    // the mixer mute. Never queue that input for the next unmuted packet.
+    auto parent = obs_filter_get_parent(f.source);
+    if (parent && obs_source_muted(parent)) {
+        if (f.channels) f.dsp.discontinuity();
+        f.channels = 0;
+        // OBS resamples before filtering. Its first unmuted packet can
+        // still start with muted input. Drop 2 ms once, without shifting
+        // the stream or adding any steady-state latency.
+        f.unmuteFrames = (f.rate + 499u) / 500u;
+        for (size_t i = 0; i < count; ++i)
+            std::fill_n(planes[i], audio->frames, 0.f);
+        return audio;
+    }
+    if (f.unmuteFrames) {
+        const auto n = (std::min)(f.unmuteFrames, audio->frames);
+        for (size_t i = 0; i < count; ++i)
+            std::fill_n(planes[i], n, 0.f);
+        f.unmuteFrames -= n;
+    }
     const auto ts = audio->timestamp;
     const auto gap = ts > f.expected ? ts - f.expected : f.expected - ts;
-    if (f.channels != count || gap >= 70000000ULL) f.dsp.discontinuity();
+    if (f.resetPending.exchange(false, std::memory_order_acq_rel) ||
+        f.channels != count || gap >= 70000000ULL)
+        f.dsp.discontinuity();
     f.channels = static_cast<unsigned>(count);
     f.expected = ts + 1000000000ULL * audio->frames / f.rate;
     f.dsp.process(planes, f.channels, audio->frames, s);
@@ -191,6 +242,11 @@ obs_audio_data* process(void* ptr, obs_audio_data* audio)
     // lookahead delays only the samples, including the original LFE signal.
     return audio;
 }
+}
+
+const char* obs_module_name()
+{
+    return "KeyVeil";
 }
 
 const char* obs_module_description()
@@ -206,7 +262,8 @@ bool obs_module_load()
     i.output_flags = OBS_SOURCE_AUDIO;
     i.get_name = [](void*) { return tr("KeyVeil — 키보드 소리 보호", "KeyVeil — Keyboard Privacy"); };
     i.create = create;
-    i.destroy = [](void* ptr) { if (ptr != &unavailable) delete static_cast<Filter*>(ptr); };
+    i.destroy = destroy;
+    i.filter_remove = [](void* ptr, obs_source_t*) { requestReset(ptr); };
     i.get_defaults = defaults;
     i.get_properties = properties;
     i.update = update;

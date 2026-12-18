@@ -14,7 +14,8 @@ using Result = Plugin.Result;
 [assembly: AssemblyTitle("KeyVeil OBS Setup")]
 [assembly: AssemblyProduct("KeyVeil")]
 [assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyInformationalVersion("0.1.0-beta.2")]
+[assembly: AssemblyFileVersion("0.1.0.3")]
+[assembly: AssemblyInformationalVersion("0.1.0-beta.3")]
 
 internal sealed partial class Setup : Window
 {
@@ -125,7 +126,7 @@ internal sealed partial class Setup : Window
         var title = Label(T("마이크 보호 필터 설치","Microphone filter setup"),26,Brushes.White,21);
         title.FontWeight = FontWeights.SemiBold;
         body.Children.Add(title);
-        body.Children.Add(Label("0.1.0-beta.2    ·    Windows x64    ·    " + T("모든 사용자","All users"),14,Muted,4));
+        body.Children.Add(Label("0.1.0-beta.3    ·    Windows x64    ·    " + T("모든 사용자","All users"),14,Muted,4));
         body.Children.Add(new Border { Background = PanelColor, CornerRadius = new CornerRadius(8), Child = card, Margin = new Thickness(0,20,0,0) });
         card.Children.Add(Label(obs == null ? T("OBS를 찾지 못했습니다. 사용할 버전을 선택하세요.","OBS was not detected. Select your OBS version.") :
             "OBS Studio " + obs + (Unsupported ? T("  ·  30.2.3 이상이 필요합니다.","  ·  Requires 30.2.3 or newer.") : T(" 감지됨"," detected")),15,Unsupported ? Amber : Brushes.White));

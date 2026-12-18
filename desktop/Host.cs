@@ -17,8 +17,8 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("KeyVeil")]
 [assembly: AssemblyDescription("Local keyboard sound masking for microphone audio")]
 [assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.2")]
-[assembly: AssemblyInformationalVersion("0.1.0-beta.2")]
+[assembly: AssemblyFileVersion("0.1.0.3")]
+[assembly: AssemblyInformationalVersion("0.1.0-beta.3")]
 
 namespace KeyVeil
 {

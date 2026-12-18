@@ -2,7 +2,7 @@
 
 **OBS와 Windows에서 마이크에 섞인 키보드 소리를 실시간으로 가립니다.**
 
-[English](README.md) · [OBS용 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/KeyVeil-OBS-0.1.0-beta.2-win-x64.zip) · [Windows 통화용 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/KeyVeil-Desktop-0.1.0-beta.2-win-x64.zip) · [사용 후기 남기기](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) · [포크하기](https://github.com/lquewip/KeyVeil/fork)
+[English](README.md) · [OBS용 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.3/KeyVeil-OBS-0.1.0-beta.3-win-x64.zip) · [Windows 통화용 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.3/KeyVeil-Desktop-0.1.0-beta.3-win-x64.zip) · [사용 후기 남기기](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) · [포크하기](https://github.com/lquewip/KeyVeil/fork)
 
 통화 중 마이크에 들어간 타건음만으로 누른 키를 추정할 수 있다면, **같은 순간에 다른 타건음을 섞으면 어떨까요?** KeyVeil은 짧은 타격음을 감지해 원음을 잠깐 줄이고, 실제 기계식 키보드 녹음으로 만든 위장음을 겹칩니다. 어떤 키를 눌렀는지 읽지 않습니다.
 
@@ -21,24 +21,26 @@ https://github.com/user-attachments/assets/a63cd26f-3966-420f-a707-2422abcaf321
 
 | 어디에서 쓰시나요? | 여기를 눌러 ZIP 받기 | 압축을 풀고 실행할 파일 |
 | --- | --- | --- |
-| OBS 방송·녹화 | **[OBS 필터 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/KeyVeil-OBS-0.1.0-beta.2-win-x64.zip)** | `KeyVeil-OBS` 폴더의 `KeyVeil-OBS-Setup.exe` |
-| 음성 채팅·화상 회의·헤드폰 확인 | **[Windows 앱 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/KeyVeil-Desktop-0.1.0-beta.2-win-x64.zip)** | `KeyVeil` 폴더의 `KeyVeil.exe` |
+| OBS 방송·녹화 | **[OBS 필터 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.3/KeyVeil-OBS-0.1.0-beta.3-win-x64.zip)** | `KeyVeil-OBS` 폴더의 `KeyVeil-OBS-Setup.exe` |
+| 음성 채팅·화상 회의·헤드폰 확인 | **[Windows 앱 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.3/KeyVeil-Desktop-0.1.0-beta.3-win-x64.zip)** | `KeyVeil` 폴더의 `KeyVeil.exe` |
 
 1. 파일 탐색기의 **다운로드** 폴더를 엽니다. 받은 ZIP 파일을 마우스 오른쪽 버튼으로 눌러 **압축 풀기**를 선택한 뒤, 열리는 창에서 저장할 위치를 확인하고 압축을 푸세요.
 2. 압축이 풀린 폴더에서 위 표의 실행 파일을 두 번 누르세요. Windows 설정에 따라 이름 끝의 `.exe`가 안 보이면 종류가 **응용 프로그램**인 파일을 고르세요. 다른 파일도 같은 폴더에 두세요.
 3. 아래에서 선택한 프로그램의 사용법을 따라 하세요. OBS는 바로 쓸 수 있습니다. 통화 앱으로 소리를 보내려면 별도 가상 오디오 케이블이 필요합니다.
 
-**[GitHub 릴리스 페이지](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.2)를 열어 놓으셨나요?** 아래쪽 **Assets**를 펼쳐서 `KeyVeil-OBS-` 또는 `KeyVeil-Desktop-`으로 시작하는 파일을 고르세요. `SHA256SUMS.txt`와 이름에 **source**가 들어가는 파일은 실행에 필요 없습니다. 초록색 **Code → Download ZIP**은 개발자용 소스입니다. 압축을 풀었는데 `engine`, `tests` 같은 폴더가 보이고 실행 파일이 없다면 위 표에서 다시 받으세요.
+**[GitHub 릴리스 페이지](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.3)를 열어 놓으셨나요?** 아래쪽 **Assets**를 펼쳐서 `KeyVeil-OBS-` 또는 `KeyVeil-Desktop-`으로 시작하는 파일을 고르세요. `SHA256SUMS.txt`와 이름에 **source**가 들어가는 파일은 실행에 필요 없습니다. 초록색 **Code → Download ZIP**은 개발자용 소스입니다. 압축을 풀었는데 `engine`, `tests` 같은 폴더가 보이고 실행 파일이 없다면 위 표에서 다시 받으세요.
 
-OBS 필터는 OBS Studio 64비트 30.2.3 이상을 대상으로 합니다. 트레이 앱과 OBS 설치 프로그램은 .NET Framework 4.8을 사용합니다. 베타 파일은 코드 서명이 없어 Windows가 경고를 표시할 수 있습니다. [SHA-256 체크섬](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.2/SHA256SUMS.txt)과 [직접 빌드하는 방법](CONTRIBUTING.md)을 확인할 수 있습니다.
+OBS 필터는 OBS Studio 64비트 30.2.3 이상을 대상으로 합니다. 트레이 앱과 OBS 설치 프로그램은 .NET Framework 4.8을 사용합니다. 베타 파일은 코드 서명이 없어 Windows가 경고를 표시할 수 있습니다. [SHA-256 체크섬](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.3/SHA256SUMS.txt)과 [직접 빌드하는 방법](CONTRIBUTING.md)을 확인할 수 있습니다.
 
 ### OBS에서 사용하기
 
-**베타 1을 사용 중이라면** OBS를 종료하고 이전 설치 파일에서 **필터 제거**를 먼저 누르세요. 새 설치 프로그램은 다른 버전의 DLL을 덮어쓰지 않습니다.
+**OBS 마이크에 바로 추가하는 필터입니다.** 가상 오디오 케이블이나 KeyVeil Windows 앱은 필요 없습니다. [OBS 30.2.3과 33.0.3에서 녹화로 확인한 결과](docs/measurements.md#obs-studio-recordings)를 볼 수 있습니다.
+
+**베타 1·2에서 업데이트할 때** OBS를 종료하고 설치할 때 쓴 버전의 설치 파일에서 **필터 제거**를 먼저 누르세요. 설치 파일을 잃어버렸다면 [베타 1](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.1) 또는 [베타 2](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.2)에서 해당 OBS ZIP을 다시 받으세요.
 
 1. OBS를 완전히 종료합니다. `KeyVeil-OBS-Setup.exe`에서 OBS 버전을 확인한 뒤 **필터 설치**를 누르고 경로를 확인합니다. 나중에 필터를 제거할 때 같은 설치 파일이 필요하니 보관하세요.
 2. OBS를 다시 엽니다. 오디오 믹서의 마이크 메뉴에서 **필터 → + → KeyVeil — 키보드 소리 보호**를 선택합니다.
-3. 말을 하면서 몇 번 두드린 뒤 짧게 녹화해 확인합니다. 같은 마이크가 원본 트랙으로도 나가고 있지 않은지 살펴보세요.
+3. 말하면서 키보드를 몇 번 두드려 짧게 녹화해 보세요. 마이크가 **마이크/보조**와 **오디오 입력 캡처**에 중복으로 잡히면 원음이 섞일 수 있습니다. 방송 트랙에 필터를 건 소스만 들어가는지 확인하세요.
 
 직접 들으려면 **설정 → 오디오 → 고급**에서 모니터링 장치를 정하고 믹서의 **오디오 고급 속성**에서 모니터링을 켭니다. 헤드폰으로 볼륨을 낮춰 시작하세요. [설치·제거와 포터블 OBS 안내](docs/obs-setup.md)
 
@@ -95,7 +97,7 @@ OBS 필터는 OBS Studio 64비트 30.2.3 이상을 대상으로 합니다. 트�
 | 6개 샘플레이트에서 합성 충격음 768회 | 위장음이 지연된 원래 타격보다 0.60~1.81ms 먼저 시작했습니다. |
 | 두 사람의 공개 음성에 합성 타건음을 섞음 | 음성 대비 −10dB에서 101/110회, −15dB에서 85/110회가 지정 시간 안에 감지됐습니다. 조건별로 11회씩 추가 반응이 있었습니다. |
 | 같은 음성만 재생 | 초당 0.73회와 0.92회 원치 않는 반응이 있었습니다. |
-| OBS 오디오 엔진 연동 | 실제 libobs 30.2.3과 33.0.3에서 모노부터 7.1까지 합성 입력으로 확인했습니다. |
+| [OBS Studio 30.2.3·33.0.3 녹화](docs/measurements.md#obs-studio-recordings) | 6개 트랙을 동시에 녹화해 비교했습니다. 필터가 더한 지연은 48kHz에서 288샘플(6ms), 44.1kHz에서 265샘플이었습니다. |
 
 위 녹음은 엔진 조정에도 사용했습니다. 숫자는 오디오 이벤트를 센 결과입니다. 실제 키 입력의 정확도나 보안 효과를 뜻하지 않습니다. [시험 조건과 재현 방법](docs/recordings.md) · [엔진 동작](docs/dsp.md) · [장치 지연 계산](docs/wasapi.md)
 
