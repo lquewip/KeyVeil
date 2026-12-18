@@ -2,7 +2,7 @@
 
 **Real-time keystroke sound masking for OBS Studio and Windows.**
 
-[한국어](README.ko.md) · [Download the beta](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.1) · [Share a test result](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) · [Fork the engine](https://github.com/lquewip/KeyVeil/fork)
+[한국어 설치 안내](README.ko.md) · [Download for OBS](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-OBS-0.1.0-beta.1-win-x64.zip) · [Download for Windows calls](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-Desktop-0.1.0-beta.1-win-x64.zip) · [Give feedback](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) · [Fork](https://github.com/lquewip/KeyVeil/fork)
 
 A microphone can pick up more than your voice. KeyVeil listens for the short impact of a key, softens it, and mixes in synthetic taps with different timings and tones. **It works on audio alone.** It never reads which keys you press.
 
@@ -13,19 +13,27 @@ A microphone can pick up more than your voice. KeyVeil listens for the short imp
 > [!IMPORTANT]
 > This is a privacy experiment. We have measured audio timing and detector behavior. We have **not** shown that the filter prevents a model from recovering text. Other microphones and unfiltered tracks remain exposed. Mute before entering sensitive information.
 
-## Choose one route
+## Download and open KeyVeil
 
-| Where you need it | Download for Windows x64 | How the audio gets there |
+**Click one ZIP below on a 64-bit Windows PC.** No GitHub account or developer tools are needed. To hear the effect without setting anything up, try the [six-second audio example](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav).
+
+| I want to… | Download one ZIP | Open after extracting |
 | --- | --- | --- |
-| Streaming or recording in OBS Studio | [OBS filter + setup](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-OBS-0.1.0-beta.1-win-x64.zip) | Add a filter directly to the microphone source. No virtual cable required. |
-| Calls, voice chat or headphone monitoring | [Windows tray app](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-Desktop-0.1.0-beta.1-win-x64.zip) | Route the processed signal to a playback device. Other apps need a virtual cable. |
+| Stream or record in OBS Studio | **[Download OBS filter](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-OBS-0.1.0-beta.1-win-x64.zip)** | `KeyVeil-OBS-Setup.exe` in `KeyVeil-OBS` |
+| Use voice chat, calls or headphones | **[Download Windows app](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-Desktop-0.1.0-beta.1-win-x64.zip)** | `KeyVeil.exe` in `KeyVeil` |
 
-The beta binaries are unsigned. The desktop app and OBS installer use .NET Framework 4.8. [Verify the SHA-256 checksums](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) or [build from source](CONTRIBUTING.md).
+1. Open **Downloads** in File Explorer. Right-click the downloaded ZIP, choose **Extract All…** and select **Extract**.
+2. Open the extracted folder and double-click the application in the last column. Windows may hide the `.exe` ending. Keep the other files alongside it.
+3. Follow the matching section below. OBS works directly. Sending audio to a separate call app requires a virtual audio cable.
+
+**Already on the [GitHub release page](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.1)?** Expand **Assets** and choose the file starting with `KeyVeil-OBS-` or `KeyVeil-Desktop-`. You can skip `SHA256SUMS.txt` and anything labeled **source**. The green **Code → Download ZIP** button gives you the source files. If you see folders like `engine` and `tests`, use a download link above.
+
+The filter targets 64-bit OBS Studio 30.2.3 or newer. The desktop app and OBS installer use .NET Framework 4.8. Windows may warn you because the beta binaries are unsigned. [Verify the SHA-256 checksums](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) or [build from source](CONTRIBUTING.md).
 
 ### OBS Studio
 
-1. Exit OBS. Extract the OBS ZIP and run `KeyVeil-OBS-Setup.exe`. Check the OBS version and select **Install filter**.
-2. In the Audio Mixer, open your microphone's **Filters → + → KeyVeil — Keyboard Privacy**.
+1. Exit OBS completely. In `KeyVeil-OBS-Setup.exe`, check your OBS version and select **Install filter**. Confirm the path and keep the installer for removal.
+2. Reopen OBS. In the Audio Mixer, open your microphone's **Filters → + → KeyVeil — Keyboard Privacy**.
 3. Make a short local recording while speaking and tapping. Check that the same microphone isn't also going to an unfiltered track.
 
 For monitoring, choose a device under **Settings → Audio → Advanced** and use **Advanced Audio Properties** in the mixer. Start with headphones at low volume. [Install, remove or use portable OBS](docs/obs-setup.md).
@@ -39,7 +47,7 @@ For monitoring, choose a device under **Settings → Audio → Advanced** and us
 
 ### Windows tray app
 
-1. Extract the entire desktop ZIP. Run `KeyVeil.exe` and choose **Preview** to hear the effect before opening the mic.
+1. In `KeyVeil.exe`, choose **Preview**, select your headphones and press **Play** at low volume. This six-second example works with the microphone off.
 2. Select your physical microphone. For calls, route it as shown below using a separate virtual audio cable such as [VB-CABLE](https://vb-audio.com/Cable/).
 3. Select **Start masking**. In your call app, switch its microphone to the cable's recording end. Optionally enable **Headphone monitoring** on a different device before starting.
 

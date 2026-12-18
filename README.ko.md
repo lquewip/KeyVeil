@@ -2,7 +2,7 @@
 
 **OBS와 Windows에서 마이크에 섞인 키보드 소리를 실시간으로 가립니다.**
 
-[English](README.md) · [베타 다운로드](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.1) · [사용 후기 남기기](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) · [포크하기](https://github.com/lquewip/KeyVeil/fork)
+[English](README.md) · [OBS용 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-OBS-0.1.0-beta.1-win-x64.zip) · [Windows 통화용 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-Desktop-0.1.0-beta.1-win-x64.zip) · [사용 후기 남기기](https://github.com/lquewip/KeyVeil/issues/new?template=field-test.yml) · [포크하기](https://github.com/lquewip/KeyVeil/fork)
 
 통화 중 마이크에 들어간 타건음만으로 누른 키를 추정할 수 있다면, **같은 순간에 다른 타건음을 섞으면 어떨까요?** KeyVeil은 짧은 타격음을 감지해 원음을 잠깐 줄이고, 높낮이와 박자가 다른 합성 타건음을 겹칩니다. 어떤 키를 눌렀는지 읽지 않습니다.
 
@@ -13,19 +13,27 @@
 > [!IMPORTANT]
 > 보안을 위한 실험 프로젝트입니다. 감지 시점과 소리의 변화를 확인했지만 **AI의 입력 추론을 얼마나 막는지는 검증하지 않았습니다.** 다른 녹음기나 원본 마이크 트랙에는 효과가 없습니다. 민감한 정보를 입력할 때는 마이크를 음소거하세요.
 
-## 사용할 곳에 맞춰 하나만 받으세요
+## 다운로드부터 첫 실행까지
 
-| 용도 | Windows x64 다운로드 | 사용 방법 |
+**64비트 Windows PC에서 아래 두 링크 중 하나만 누르세요.** GitHub 가입이나 개발 도구 설치 없이 받을 수 있습니다. 소리만 먼저 들어 보려면 [6초 비교음](https://raw.githubusercontent.com/lquewip/KeyVeil/main/assets/KeyVeil-AB.wav)을 누르세요.
+
+| 어디에서 쓰시나요? | 여기를 눌러 ZIP 받기 | 압축을 풀고 실행할 파일 |
 | --- | --- | --- |
-| OBS 방송·녹화 | [OBS 필터와 설치 프로그램](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-OBS-0.1.0-beta.1-win-x64.zip) | 마이크 소스에 바로 추가합니다. 가상 케이블은 필요 없습니다. |
-| 음성 채팅·화상 회의·헤드폰 확인 | [Windows 트레이 앱](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-Desktop-0.1.0-beta.1-win-x64.zip) | 처리음을 선택한 재생 장치로 보냅니다. 다른 앱에 연결할 때는 가상 케이블이 필요합니다. |
+| OBS 방송·녹화 | **[OBS 필터 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-OBS-0.1.0-beta.1-win-x64.zip)** | `KeyVeil-OBS` 폴더의 `KeyVeil-OBS-Setup.exe` |
+| 음성 채팅·화상 회의·헤드폰 확인 | **[Windows 앱 받기](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/KeyVeil-Desktop-0.1.0-beta.1-win-x64.zip)** | `KeyVeil` 폴더의 `KeyVeil.exe` |
 
-베타 파일은 코드 서명이 없습니다. 트레이 앱과 OBS 설치 프로그램은 .NET Framework 4.8을 사용합니다. [SHA-256 체크섬](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/SHA256SUMS.txt)과 [직접 빌드하는 방법](CONTRIBUTING.md)을 확인할 수 있습니다.
+1. 파일 탐색기의 **다운로드** 폴더를 엽니다. 받은 ZIP 파일을 마우스 오른쪽 버튼으로 눌러 **압축 풀기**를 선택한 뒤, 열리는 창에서 저장할 위치를 확인하고 압축을 푸세요.
+2. 압축이 풀린 폴더에서 위 표의 실행 파일을 두 번 누르세요. Windows 설정에 따라 이름 끝의 `.exe`가 안 보이면 종류가 **응용 프로그램**인 파일을 고르세요. 다른 파일도 같은 폴더에 두세요.
+3. 아래에서 선택한 프로그램의 사용법을 따라 하세요. OBS는 바로 쓸 수 있습니다. 통화 앱으로 소리를 보내려면 별도 가상 오디오 케이블이 필요합니다.
+
+**[GitHub 릴리스 페이지](https://github.com/lquewip/KeyVeil/releases/tag/v0.1.0-beta.1)를 열어 놓으셨나요?** 아래쪽 **Assets**를 펼쳐서 `KeyVeil-OBS-` 또는 `KeyVeil-Desktop-`으로 시작하는 파일을 고르세요. `SHA256SUMS.txt`와 이름에 **source**가 들어가는 파일은 실행에 필요 없습니다. 초록색 **Code → Download ZIP**은 개발자용 소스입니다. 압축을 풀었는데 `engine`, `tests` 같은 폴더가 보이고 실행 파일이 없다면 위 표에서 다시 받으세요.
+
+OBS 필터는 OBS Studio 64비트 30.2.3 이상을 대상으로 합니다. 트레이 앱과 OBS 설치 프로그램은 .NET Framework 4.8을 사용합니다. 베타 파일은 코드 서명이 없어 Windows가 경고를 표시할 수 있습니다. [SHA-256 체크섬](https://github.com/lquewip/KeyVeil/releases/download/v0.1.0-beta.1/SHA256SUMS.txt)과 [직접 빌드하는 방법](CONTRIBUTING.md)을 확인할 수 있습니다.
 
 ### OBS에서 사용하기
 
-1. OBS를 완전히 종료합니다. ZIP을 풀고 `KeyVeil-OBS-Setup.exe`를 실행합니다. OBS 버전을 확인하고 **필터 설치**를 누릅니다.
-2. OBS 오디오 믹서의 마이크 메뉴에서 **필터 → + → KeyVeil — 키보드 소리 보호**를 선택합니다.
+1. OBS를 완전히 종료합니다. `KeyVeil-OBS-Setup.exe`에서 OBS 버전을 확인한 뒤 **필터 설치**를 누르고 경로를 확인합니다. 나중에 필터를 제거할 때 같은 설치 파일이 필요하니 보관하세요.
+2. OBS를 다시 엽니다. 오디오 믹서의 마이크 메뉴에서 **필터 → + → KeyVeil — 키보드 소리 보호**를 선택합니다.
 3. 말을 하면서 몇 번 두드린 뒤 짧게 녹화해 확인합니다. 같은 마이크가 원본 트랙으로도 나가고 있지 않은지 살펴보세요.
 
 직접 들으려면 **설정 → 오디오 → 고급**에서 모니터링 장치를 정하고 믹서의 **오디오 고급 속성**에서 모니터링을 켭니다. 헤드폰으로 볼륨을 낮춰 시작하세요. [설치·제거와 포터블 OBS 안내](docs/obs-setup.md)
@@ -39,7 +47,7 @@
 
 ### Windows에서 통화 앱에 연결하기
 
-1. ZIP 전체를 풀고 `KeyVeil.exe`를 실행합니다. **효과 미리듣기**로 마이크를 열기 전에 소리부터 확인할 수 있습니다.
+1. `KeyVeil.exe`에서 **효과 미리듣기**를 누르고 헤드폰을 선택합니다. 볼륨을 낮추고 **재생**을 누르면 마이크를 켜지 않고 6초 동안 전후 차이를 들을 수 있습니다.
 2. 실제 마이크를 고르고, [VB-CABLE](https://vb-audio.com/Cable/) 같은 가상 오디오 케이블을 아래와 같이 연결합니다. 내 목소리도 들으려면 **헤드폰 모니터링**을 켜고 별도 장치를 고릅니다.
 3. **마스킹 시작**을 누릅니다. 통화 앱의 마이크를 케이블 반대편으로 바꾸는 단계까지 마쳐야 상대방이 처리음을 듣습니다.
 
